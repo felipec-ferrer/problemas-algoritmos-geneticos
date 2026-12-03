@@ -108,9 +108,9 @@ O algoritmo do Caixeiro Viajante consiste em encontrar a melhor rota possível e
 
 $$d = \text{round}\left(\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}\right)$$
 
-- **Método de seleção de indivíduos para próximas gerações:** torneio com elitismo
+- **Método de seleção de indivíduos para próximas gerações:** torneio binário com elitismo
 
-- **Método de corte para crossover:** separando o cromossomo em 4 partes iguais, resultado em 25% de alelos em cada parte
+- **Método de corte para crossover:** separando o cromossomo em partes aleatórias, resultado em uma distribuição de 2 a 3 partes aleatórias recombinadas
 
 ### Mochila 0/1
 
@@ -144,6 +144,28 @@ $$f(x) = \begin{cases} \sum_{i=1}^{n} p_i x_i, & \text{se } \sum_{i=1}^{n} w_i x
 - p05
 
 ## Resultado dos Experimentos 
+
+### Caixeiro Viajante
+
+O algoritmo genético executado em 5 execuções independentes com população de 20 indivíduos, 300 gerações, taxa de cruzamento de 0,85, taxa de mutação de 0,05, torneio de tamanho 2 e elitismo de 1 indivíduo obteve 100% de rotas válidas (sem repetição ou omissão de cidades) em todas as 5 instâncias da TSPLIB (`berlin52`, `eil101`, `kroA100`, `rat99` e `st70`), apresentando rápida queda da distância total nas gerações iniciais e estabilização gradual até a 300ª geração
+
+| Instância | Cidades | Distância Média | Melhor Distância | Pior Distância | Desvio Padrão (Dist.) | Ótimo TSPLIB | Melhor Fitness | Fitness Médio | Pior Fitness | Desvio Padrão (Fitness) | Tempo Médio (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **berlin52** | 52 | 14025.00 | 12497 | 15608 | 1142.30 | 7542 | 0.00008001 | 0.00007168 | 0.00006407 | 0.00000585 | 1.1763 |
+| **eil101** | 101 | 1710.80 | 1570 | 1875 | 110.46 | 629 | 0.00063654 | 0.00058610 | 0.00053305 | 0.00003733 | 2.1878 |
+| **kroA100** | 100 | 77786.00 | 67498 | 83897 | 6872.08 | 21282 | 0.00001482 | 0.00001294 | 0.00001192 | 0.00000121 | 2.5410 |
+| **rat99** | 99 | 3911.80 | 3455 | 4188 | 316.40 | 1211 | 0.00028935 | 0.00025698 | 0.00023872 | 0.00002174 | 2.2392 |
+| **st70** | 70 | 1763.00 | 1656 | 1866 | 79.35 | 675 | 0.00060350 | 0.00056782 | 0.00053562 | 0.00002568 | 1.5196 |
+
+- **Convergência rápida e estagnação em mínimos locais:** Como o espaço de busca fatorial ($n!$) de instâncias entre 52 e 101 cidades é elevado e o experimento utilizou uma população compacta de 20 indivíduos por 300 gerações, a aptidão evoluiu acentuadamente nas primeiras gerações e convergiu para mínimos locais sem alcançar o ótimo teórico da TSPLIB, obtendo maior proximidade relativa em `berlin52` e `st70`.
+
+- **Variação entre execuções (`st70` e `kroA100`):** A inicialização aleatória das rotas e a aplicação probabilística do *Order Crossover* e da mutação por troca geraram variação entre as 5 execuções. A base `st70` demonstrou maior estabilidade relativa (desvio padrão de 79,35 na distância), enquanto `kroA100` apresentou a maior dispersão absoluta (desvio padrão de 6872,08) devido à maior magnitude das distâncias entre suas coordenadas.
+
+- **Viabilidade integral e custo computacional escalável:** A combinação do cruzamento OX com a mutação por permutação manteve 100% de cromossomos válidos ao longo de todas as gerações sem necessidade de etapas extras de reparo, com tempo médio de execução proporcional ao tamanho do cromossomo — variando de 1,1763 s (`berlin52`) a 2,5410 s (`kroA100`).
+
+- **Gráfico de Evolução:**
+
+![Gráfico de Evolução Caixeiro Viajante](evolucao_fitness_tsp.png)
 
 ### Mochila 0/1
 
