@@ -112,6 +112,19 @@ $$d = \text{round}\left(\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}\right)$$
 
 - **Método de corte para crossover:** separando o cromossomo em 4 partes iguais, resultado em 25% de alelos em cada parte
 
+### Mochila 0/1
+
+O algoritmo do Mochila, consiste em encontrar a melhor combinação binária de itens disponíveis para maximizar o lucro total, respeitando o limite de capacidade da mochila e utilizando reparo heurístico para garantir soluções viáveis.
+
+- **Fórmula de Aptidão:**
+
+$$f(x) = \begin{cases} \sum_{i=1}^{n} p_i x_i, & \text{se } \sum_{i=1}^{n} w_i x_i \le C \\ -\infty, & \text{caso contrário} \end{cases}$$
+
+- **Método de seleção de indivíduos para próximas gerações:** torneio ($k = 3$) com elitismo (preservando os 2 melhores indivíduos)
+
+- **Método de corte para crossover:** corte de um único ponto aleatório, trocando os segmentos entre os dois cromossomos pais (seguido de mutação bit-flip e reparo guloso pela razão lucro/peso)
+
+
 ## Bases de Dados Utilizados 
 
 ### Caixeiro Viajante
@@ -122,7 +135,33 @@ $$d = \text{round}\left(\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}\right)$$
 - rat99
 - st70
 
+### Mochila 0/1
+
+- p01
+- p02
+- p03
+- p04
+- p05
+
 ## Resultado dos Experimentos 
+
+### Mochila 0/1
+
+O algoritmo genético executado em 5 sementes (0 a 4) com população de 10 indivíduos, 10 gerações, taxa de cruzamento 0,3, taxa de mutação de 0,13, torneio de tamanho 3 e elitismo de 2 indivíduos alcançou o lucro ótimo conhecido em todas as 5 instâncias (p01 a p05) com 100% de soluções viáveis respeitando a fórmula fitness e as penalidades
+
+| Instância | Itens | Capacidade | Lucro Médio | Lucro Máximo | Desvio Padrão | Lucro Ótimo | Viabilidade | Tempo Médio (s) | Melhor Cromossomo | Peso Final |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
+| **p01** | 10 | 165.0 | 309.0 | 309.0 | 0.0 | 309.0 | 100.0% | 0.0069 | `[1 1 1 1 0 1 0 0 0 0]` | 165.0 / 165.0 |
+| **p02** | 5 | 26.0 | 51.0 | 51.0 | 0.0 | 51.0 | 100.0% | 0.0040 | `[0 1 1 1 0]` | 26.0 / 26.0 |
+| **p03** | 6 | 190.0 | 148.4 | 150.0 | 2.2 | 150.0 | 100.0% | 0.0051 | `[1 1 0 0 1 0]` | 190.0 / 190.0 |
+| **p04** | 7 | 50.0 | 106.6 | 107.0 | 0.9 | 107.0 | 100.0% | 0.0046 | `[1 0 0 1 0 0 0]` | 50.0 / 50.0 |
+| **p05** | 8 | 104.0 | 899.2 | 900.0 | 1.1 | 900.0 | 100.0% | 0.0035 | `[1 0 1 1 1 0 1 1]` | 104.0 / 104.0 |
+
+- **Convergência constante nas instâncias menores(p01 e p02):** O algoritmo atingiu o valor ótimo em todas as 5 execuções, resultando em desvio padrão igual a 0,0, mesmo utilizando apenas 10 indivíduos e 10 gerações
+
+- **Variação entre sementes(p03, p04 e p05):** Como o teste utilizou apenas 10 indivíduos e 10 gerações, houve uma pequena oscilação na média entre as sementes, mas a melhor execução sempre encontrou o ótimo global, caso fossem utilizados mais indivíduos ou gerações, o desvio padrão sempre daria 0 porcausa do elitismo, mas aumentaria muito o tempo de execução.
+
+- **Uso total da capacidade:** Em todas as instâncias, a melhor solução encontrada preencheu exatamente 100% da capacidade máxima da mochila sem violações.
 
 ## Glossário
 **População¹**: o conjunto de dados que serão analisados. Ele depende do tipo de indivíduo que será analisado e do tipo de dado que pertence a população. Por exemplo: um dicionário pode ser uma população, desde que os indivíduos sejam cada valor dentro deste dicionário, mas um valor int, float, double, etc. não pode ser uma população. Uma população pode ter indivíduos com tipagens diferentes entre si, embora não seja uma boa prática.
