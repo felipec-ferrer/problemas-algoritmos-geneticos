@@ -108,9 +108,22 @@ O algoritmo do Caixeiro Viajante consiste em encontrar a melhor rota possível e
 
 $$d = \text{round}\left(\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}\right)$$
 
-- **Método de seleção de indivíduos para próximas gerações:** torneio com elitismo
+- **Método de seleção de indivíduos para próximas gerações:** torneio binário com elitismo
 
-- **Método de corte para crossover:** separando o cromossomo em 4 partes iguais, resultado em 25% de alelos em cada parte
+- **Método de corte para crossover:** separando o cromossomo em partes aleatórias, resultado em uma distribuição de 2 a 3 partes aleatórias recombinadas
+
+### Mochila 0/1
+
+O algoritmo do Mochila, consiste em encontrar a melhor combinação binária de itens disponíveis para maximizar o lucro total, respeitando o limite de capacidade da mochila e utilizando reparo heurístico para garantir soluções viáveis.
+
+- **Fórmula de Aptidão:**
+
+$$f(x) = \begin{cases} \sum_{i=1}^{n} p_i x_i, & \text{se } \sum_{i=1}^{n} w_i x_i \le C \\ -\infty, & \text{caso contrário} \end{cases}$$
+
+- **Método de seleção de indivíduos para próximas gerações:** torneio ($k = 3$) com elitismo (preservando os 2 melhores indivíduos)
+
+- **Método de corte para crossover:** corte de um único ponto aleatório, trocando os segmentos entre os dois cromossomos pais (seguido de mutação bit-flip e reparo guloso pela razão lucro/peso)
+
 
 ## Bases de Dados Utilizados 
 
@@ -122,7 +135,55 @@ $$d = \text{round}\left(\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}\right)$$
 - rat99
 - st70
 
+### Mochila 0/1
+
+- p01
+- p02
+- p03
+- p04
+- p05
+
 ## Resultado dos Experimentos 
+
+### Caixeiro Viajante
+
+O algoritmo genético executado em 5 execuções independentes com população de 20 indivíduos, 300 gerações, taxa de cruzamento de 0,85, taxa de mutação de 0,05, torneio de tamanho 2 e elitismo de 1 indivíduo obteve 100% de rotas válidas (sem repetição ou omissão de cidades) em todas as 5 instâncias da TSPLIB (`berlin52`, `eil101`, `kroA100`, `rat99` e `st70`), apresentando rápida queda da distância total nas gerações iniciais e estabilização gradual até a 300ª geração
+
+| Instância | Cidades | Distância Média | Melhor Distância | Pior Distância | Desvio Padrão (Dist.) | Ótimo TSPLIB | Melhor Fitness | Fitness Médio | Pior Fitness | Desvio Padrão (Fitness) | Tempo Médio (s) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **berlin52** | 52 | 14025.00 | 12497 | 15608 | 1142.30 | 7542 | 0.00008001 | 0.00007168 | 0.00006407 | 0.00000585 | 1.1763 |
+| **eil101** | 101 | 1710.80 | 1570 | 1875 | 110.46 | 629 | 0.00063654 | 0.00058610 | 0.00053305 | 0.00003733 | 2.1878 |
+| **kroA100** | 100 | 77786.00 | 67498 | 83897 | 6872.08 | 21282 | 0.00001482 | 0.00001294 | 0.00001192 | 0.00000121 | 2.5410 |
+| **rat99** | 99 | 3911.80 | 3455 | 4188 | 316.40 | 1211 | 0.00028935 | 0.00025698 | 0.00023872 | 0.00002174 | 2.2392 |
+| **st70** | 70 | 1763.00 | 1656 | 1866 | 79.35 | 675 | 0.00060350 | 0.00056782 | 0.00053562 | 0.00002568 | 1.5196 |
+
+- **Convergência rápida e estagnação em mínimos locais:** Como o espaço de busca fatorial ($n!$) de instâncias entre 52 e 101 cidades é elevado e o experimento utilizou uma população compacta de 20 indivíduos por 300 gerações, a aptidão evoluiu acentuadamente nas primeiras gerações e convergiu para mínimos locais sem alcançar o ótimo teórico da TSPLIB, obtendo maior proximidade relativa em `berlin52` e `st70`.
+
+- **Variação entre execuções (`st70` e `kroA100`):** A inicialização aleatória das rotas e a aplicação probabilística do *Order Crossover* e da mutação por troca geraram variação entre as 5 execuções. A base `st70` demonstrou maior estabilidade relativa (desvio padrão de 79,35 na distância), enquanto `kroA100` apresentou a maior dispersão absoluta (desvio padrão de 6872,08) devido à maior magnitude das distâncias entre suas coordenadas.
+
+- **Viabilidade integral e custo computacional escalável:** A combinação do cruzamento OX com a mutação por permutação manteve 100% de cromossomos válidos ao longo de todas as gerações sem necessidade de etapas extras de reparo, com tempo médio de execução proporcional ao tamanho do cromossomo — variando de 1,1763 s (`berlin52`) a 2,5410 s (`kroA100`).
+
+- **Gráfico de Evolução:**
+
+![Gráfico de Evolução Caixeiro Viajante](evolucao_fitness_tsp.png)
+
+### Mochila 0/1
+
+O algoritmo genético executado em 5 sementes (0 a 4) com população de 10 indivíduos, 10 gerações, taxa de cruzamento 0,3, taxa de mutação de 0,13, torneio de tamanho 3 e elitismo de 2 indivíduos alcançou o lucro ótimo conhecido em todas as 5 instâncias (p01 a p05) com 100% de soluções viáveis respeitando a fórmula fitness e as penalidades
+
+| Instância | Itens | Capacidade | Lucro Médio | Lucro Máximo | Desvio Padrão | Lucro Ótimo | Viabilidade | Tempo Médio (s) | Melhor Cromossomo | Peso Final |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
+| **p01** | 10 | 165.0 | 309.0 | 309.0 | 0.0 | 309.0 | 100.0% | 0.0069 | `[1 1 1 1 0 1 0 0 0 0]` | 165.0 / 165.0 |
+| **p02** | 5 | 26.0 | 51.0 | 51.0 | 0.0 | 51.0 | 100.0% | 0.0040 | `[0 1 1 1 0]` | 26.0 / 26.0 |
+| **p03** | 6 | 190.0 | 148.4 | 150.0 | 2.2 | 150.0 | 100.0% | 0.0051 | `[1 1 0 0 1 0]` | 190.0 / 190.0 |
+| **p04** | 7 | 50.0 | 106.6 | 107.0 | 0.9 | 107.0 | 100.0% | 0.0046 | `[1 0 0 1 0 0 0]` | 50.0 / 50.0 |
+| **p05** | 8 | 104.0 | 899.2 | 900.0 | 1.1 | 900.0 | 100.0% | 0.0035 | `[1 0 1 1 1 0 1 1]` | 104.0 / 104.0 |
+
+- **Convergência constante nas instâncias menores(p01 e p02):** O algoritmo atingiu o valor ótimo em todas as 5 execuções, resultando em desvio padrão igual a 0,0, mesmo utilizando apenas 10 indivíduos e 10 gerações
+
+- **Variação entre sementes(p03, p04 e p05):** Como o teste utilizou apenas 10 indivíduos e 10 gerações, houve uma pequena oscilação na média entre as sementes, mas a melhor execução sempre encontrou o ótimo global, caso fossem utilizados mais indivíduos ou gerações, o desvio padrão sempre daria 0 porcausa do elitismo, mas aumentaria muito o tempo de execução.
+
+- **Uso total da capacidade:** Em todas as instâncias, a melhor solução encontrada preencheu exatamente 100% da capacidade máxima da mochila sem violações.
 
 ## Glossário
 **População¹**: o conjunto de dados que serão analisados. Ele depende do tipo de indivíduo que será analisado e do tipo de dado que pertence a população. Por exemplo: um dicionário pode ser uma população, desde que os indivíduos sejam cada valor dentro deste dicionário, mas um valor int, float, double, etc. não pode ser uma população. Uma população pode ter indivíduos com tipagens diferentes entre si, embora não seja uma boa prática.
